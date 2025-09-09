@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Türkçe-İngilizce Kelime Eşleştirme</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 30px;
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .title {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.2em;
+            margin-bottom: 30px;
+        }
+
+        .film-strip {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .film-holes {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 15px 20px, rgba(255,255,255,0.1) 8px, transparent 8px),
+                radial-gradient(circle at 15px 100px, rgba(255,255,255,0.1) 8px, transparent 8px);
+            background-size: 30px 120px;
+            background-repeat: repeat-x;
+        }
+
+        .turkish-word {
+            font-size: 3em;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            z-index: 2;
+            position: relative;
+            animation: slideIn 1s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option-button {
+            padding: 15px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            text-transform: lowercase;
+        }
+
+        .option-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .option-button.correct {
+            background: #4CAF50;
+            animation: pulse 0.6s ease-in-out;
+        }
+
+        .option-button.incorrect {
+            background: #f44336;
+            animation: shake 0.6s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .score {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #45a049);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .next-button {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .next-button.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .next-button:hover {
+            background: #1976D2;
+            transform: translateY(-2px);
+        }
+
+        .game-over {
+            display: none;
+            text-align: center;
+        }
+
+        .game-over.show {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .final-score {
+            font-size: 2.5em;
+            color: #4CAF50;
+            margin: 20px 0;
+        }
+
+        .restart-button {
+            background: #FF9800;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .restart-button:hover {
+            background: #F57C00;
+            transform: translateY(-2px);
+        }
+
+        /* Renkli buton stilleri - tüm kombinasyonlar için */
+        .clumsy { background: #e91e63; }
+        .dishonest { background: #4caf50; }
+        .cute { background: #2196f3; }
+        .boring { background: #f44336; }
+        .easygoing { background: #ff5722; }
+        .careful { background: #ff9800; }
+        .forgetful { background: #9c27b0; }
+        .friendly { background: #03a9f4; }
+        .attractive { background: #00bcd4; }
+        .cheerful { background: #4caf50; }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1 class="title">🎬 Kelime Sineması</h1>
+        <p class="subtitle">Türkçe kelimeleri İngilizce karşılıklarıyla eşleştirin!</p>
+        
+        <div id="gameArea">
+            <div class="score">
+                Skor: <span id="score">0</span> / <span id="total">10</span>
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            
+            <div class="film-strip">
+                <div class="film-holes"></div>
+                <div class="turkish-word" id="turkishWord">sahtekar</div>
+            </div>
+            
+            <div class="options-grid" id="optionsGrid">
+                <!-- Seçenekler dinamik olarak yüklenecek -->
+            </div>
+            
+            <button class="next-button" id="nextButton" onclick="nextWord()">Sonraki Kelime →</button>
+        </div>
+        
+        <div class="game-over" id="gameOver">
+            <h2>🎉 Oyun Tamamlandı!</h2>
+            <div class="final-score" id="finalScore">8/10</div>
+            <p>Harika! Türkçe kelime bilginiz çok iyi!</p>
+            <button class="restart-button" onclick="restartGame()">🔄 Tekrar Oyna</button>
+        </div>
+    </div>
+
+    <script>
+        const allWordPairs = [
+            { turkish: 'sahtekar', english: 'dishonest' },
+            { turkish: 'sakar', english: 'clumsy' },
+            { turkish: 'sevimli', english: 'cute' },
+            { turkish: 'sıkıcı', english: 'boring' },
+            { turkish: 'uyumlu', english: 'easy-going' },
+            { turkish: 'dikkatli', english: 'careful' },
+            { turkish: 'unutkan', english: 'forgetful' },
+            { turkish: 'dost canlısı', english: 'friendly' },
+            { turkish: 'çekici', english: 'attractive' },
+            { turkish: 'neşeli', english: 'cheerful' }
+        ];
+
+        let wordPairs = [];
+        let availableOptions = [];
+        let currentWordIndex = 0;
+        let score = 0;
+        let gameAnswered = false;
+
+        // Diziyi karıştıran fonksiyon
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        // Oyunu başlatan fonksiyon
+        function initializeGame() {
+            wordPairs = shuffleArray(allWordPairs);
+            availableOptions = wordPairs.map(pair => pair.english);
+        }
+
+        function updateDisplay() {
+            if (currentWordIndex >= wordPairs.length) {
+                endGame();
+                return;
+            }
+            
+            const currentPair = wordPairs[currentWordIndex];
+            document.getElementById('turkishWord').textContent = currentPair.turkish;
+            document.getElementById('score').textContent = score;
+            document.getElementById('progressFill').style.width = ((currentWordIndex) / wordPairs.length * 100) + '%';
+            
+            // Seçenekleri güncelle
+            updateOptions();
+            
+            document.getElementById('nextButton').classList.remove('show');
+            gameAnswered = false;
+        }
+
+        function updateOptions() {
+            const optionsGrid = document.getElementById('optionsGrid');
+            optionsGrid.innerHTML = '';
+            
+            if (availableOptions.length === 0) {
+                endGame();
+                return;
+            }
+            
+            // Mevcut seçenekleri karıştır ve göster
+            const shuffledOptions = shuffleArray(availableOptions);
+            
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.className = `option-button ${option.replace('-', '').replace(' ', '')}`;
+                button.textContent = option;
+                button.onclick = () => selectAnswer(option);
+                optionsGrid.appendChild(button);
+            });
+        }
+
+        function selectAnswer(selected) {
+            if (gameAnswered) return;
+            
+            gameAnswered = true;
+            const currentPair = wordPairs[currentWordIndex];
+            const buttons = document.querySelectorAll('.option-button');
+            
+            buttons.forEach(button => {
+                button.disabled = true;
+                const buttonText = button.textContent.toLowerCase();
+                
+                if (buttonText === currentPair.english.toLowerCase()) {
+                    button.classList.add('correct');
+                } else if (buttonText === selected.toLowerCase()) {
+                    button.classList.add('incorrect');
+                }
+            });
+            
+            if (selected.toLowerCase() === currentPair.english.toLowerCase()) {
+                score++;
+                document.getElementById('score').textContent = score;
+                
+                // Doğru cevabı seçeneklerden kaldır
+                availableOptions = availableOptions.filter(option => 
+                    option.toLowerCase() !== selected.toLowerCase()
+                );
+            }
+            
+            setTimeout(() => {
+                document.getElementById('nextButton').classList.add('show');
+            }, 1000);
+        }
+
+        function nextWord() {
+            currentWordIndex++;
+            
+            if (currentWordIndex >= wordPairs.length || availableOptions.length === 0) {
+                endGame();
+            } else {
+                // Animate word change
+                const wordElement = document.getElementById('turkishWord');
+                wordElement.style.animation = 'none';
+                setTimeout(() => {
+                    updateDisplay();
+                    wordElement.style.animation = 'slideIn 1s ease-out';
+                }, 100);
+            }
+        }
+
+        function endGame() {
+            document.getElementById('gameArea').style.display = 'none';
+            document.getElementById('finalScore').textContent = score + '/' + wordPairs.length;
+            document.getElementById('gameOver').classList.add('show');
+            document.getElementById('progressFill').style.width = '100%';
+        }
+
+        function restartGame() {
+            currentWordIndex = 0;
+            score = 0;
+            gameAnswered = false;
+            
+            // Oyunu yeniden başlat
+            initializeGame();
+            
+            document.getElementById('gameArea').style.display = 'block';
+            document.getElementById('gameOver').classList.remove('show');
+            
+            updateDisplay();
+        }
+
+        // Oyunu başlat
+        initializeGame();
+        updateDisplay();
+    </script>
+</body>
+</html>
